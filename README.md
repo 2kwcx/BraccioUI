@@ -1,78 +1,93 @@
 # Braccio Coordinate Navigator
 
-A terminal tool for finding Braccio robot arm joint angles using keyboard controls. Navigate each joint interactively, then copy the coordinates into your notes.
+Find Braccio robot arm joint angles using keyboard controls — like a game.
+Navigate each joint, press ENTER to record a position, then copy the
+ready-made `Braccio.ServoMovement(...)` line straight into your main sketch.
 
-## Requirements
+---
 
-- Python 3.6+
-- `pyserial` (optional — only needed for live robot control)
+## What you need
 
-## Installation
+| Tool | Purpose | Download |
+|------|---------|----------|
+| Arduino IDE | Upload the coordinator sketch to the Braccio | Already installed |
+| Processing | Run the arrow-key navigator UI on your PC | [processing.org](https://processing.org/download) |
 
-### 1. Clone or download this project
+---
 
-Place the files in a folder on your machine.
+## Setup — one time
 
-### 2. Install Python
+### 1. Upload the Arduino sketch
 
-Check if Python is already installed:
+Open `CoordinateNavigator/CoordinateNavigator.ino` in Arduino IDE and upload
+it to your Arduino. This replaces your main sketch temporarily — it listens
+for serial commands and moves the arm on demand.
 
-```bash
-python3 --version
+### 2. Install Processing
+
+Download and install Processing from [processing.org](https://processing.org/download).
+No extra libraries needed — serial support is built in.
+
+### 3. Find your serial port index
+
+When you run the Processing sketch it prints a numbered list of serial ports
+to the console, for example:
+
+```
+=== Available Serial Ports ===
+[0] /dev/cu.usbmodem14201
+[1] /dev/cu.Bluetooth-Incoming-Port
+==============================
 ```
 
-If not installed, download it from [python.org](https://www.python.org/downloads/).
+If your Arduino is not at index `0`, open `CoordinateNavigatorUI.pde` and
+change the line near the top:
 
-### 3. Install pyserial (optional)
-
-Only needed if you want to send positions to the Braccio over USB in real time:
-
-```bash
-pip install pyserial
+```java
+final int PORT_INDEX = 0;   // ← change this number
 ```
 
-Skip this step if you just want to log coordinates without controlling the robot.
+### 4. Open and run the Processing sketch
 
-## Running the Script
+Open `CoordinateNavigatorUI/CoordinateNavigatorUI.pde` in Processing and
+press the **Run** button (▶).
 
-```bash
-cd path/to/Braccio
-python3 coordinate_navigator.py
-```
+> **Important:** Close the Arduino IDE Serial Monitor before running
+> Processing — both cannot use the serial port at the same time.
+
+---
 
 ## Controls
 
-| Key | Action |
-|-----|--------|
+| Key | Joint |
+|-----|-------|
 | `←` / `→` | M1 Base rotation |
 | `↑` / `↓` | M2 Shoulder |
 | `W` / `S` | M3 Elbow |
 | `A` / `D` | M4 Wrist Vertical |
 | `R` / `F` | M5 Wrist Rotation |
 | `O` / `C` | M6 Gripper (Open / Close) |
-| `SHIFT` + movement | Fine adjustment (1° steps) |
+| Hold `SHIFT` | Fine mode — 1° steps instead of 5° |
 | `ENTER` | Record current position |
-| `T` | Send position to robot over serial |
-| `X` | Clear recorded positions |
-| `Q` / `ESC` | Quit and print all recorded positions |
+| `BACKSPACE` | Clear recorded positions |
 
-## Usage Workflow
+---
 
-1. Run the script — the current joint angles display at the top.
-2. Use the keys above to move each joint until the arm is over a ball.
-3. Press `ENTER` to record the position.
-4. Repeat for each ball.
-5. Press `Q` to quit — all recorded positions are printed to the terminal for copying into Notepad.
+## Workflow
 
-## Serial Connection
+1. Run the Processing sketch — the arm moves to its home position.
+2. Use the keys to navigate the arm over a ball.
+3. The navigator displays the ready-to-use line at the top, e.g.:
+   ```
+   Braccio.ServoMovement(20, 40, 90, 35, 10, 130, 10);
+   ```
+4. Press `ENTER` to log it. Repeat for every ball position.
+5. Copy the logged lines into your main Arduino sketch.
+6. Re-upload your main sketch (`BraccioMain` or equivalent) when done.
 
-If `pyserial` is installed and a Braccio/Arduino is plugged in via USB, the script auto-detects the port and shows `Serial: Connected: /dev/cu.usbXXX` (Mac) or `COM3` (Windows) at the top.
+---
 
-Press `T` at any time to send the current joint angles to the robot.
-
-If no device is detected, the script still runs normally in coordinate-logging mode.
-
-## Joint Limits
+## Joint limits
 
 | Joint | Min | Max |
 |-------|-----|-----|
@@ -81,4 +96,4 @@ If no device is detected, the script still runs normally in coordinate-logging m
 | M3 Elbow | 0° | 180° |
 | M4 Wrist Vertical | 0° | 180° |
 | M5 Wrist Rotation | 0° | 180° |
-| M6 Gripper | 10° | 73° |
+| M6 Gripper | 10° | 73° (10 = open, 73 = closed) |
